@@ -48,6 +48,9 @@
             </div>
             
             <div class="flex items-center space-x-2">
+                <button onclick="togglePasteModal()" class="text-xs sm:text-sm bg-stone-900 hover:bg-stone-800 text-white font-medium px-2.5 py-1.5 rounded-lg transition">
+                    貼上全詩分析
+                </button>
                 <select id="presetSelector" onchange="loadPreset()" class="text-xs sm:text-sm bg-stone-100 hover:bg-stone-200/70 text-stone-700 rounded-lg px-2.5 py-1.5 border-0 focus:ring-2 focus:ring-stone-400 cursor-pointer transition">
                     <option value="">載入經典範例...</option>
                     <option value="wulv_ping">五律・王維〈山居秋暝〉</option>
@@ -62,6 +65,39 @@
             </div>
         </div>
     </header>
+
+    <!-- 貼上全詩快速分析彈出面板 -->
+    <div id="pastePoemModal" class="hidden fixed inset-0 z-40 bg-stone-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-xl w-full max-w-lg p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-sm font-semibold text-stone-800">貼上全詩自動分析</h3>
+                    <p class="text-[11px] text-stone-400 mt-0.5">支援直接貼入帶標點或換行的五絕、七絕、五律、七律，系統將自動斷句並匹配最佳格律。</p>
+                </div>
+                <button onclick="togglePasteModal(false)" class="text-stone-400 hover:text-stone-700 p-1 rounded-lg hover:bg-stone-100 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <textarea id="pastePoemTextarea"
+                      rows="6"
+                      placeholder="例如：&#10;空山新雨後，天氣晚來秋。&#10;明月松間照，清泉石上流。&#10;竹喧歸浣女，蓮動下漁舟。&#10;隨意春芳歇，王孫自可留。"
+                      class="w-full rounded-xl border border-stone-200 bg-stone-50/70 p-3 text-sm font-poem text-stone-800 placeholder-stone-400 focus:bg-white focus:border-stone-400 focus:outline-none leading-relaxed"></textarea>
+            <div class="flex items-center justify-between pt-1">
+                <label class="inline-flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer select-none">
+                    <input type="checkbox" id="pasteHasTitle" class="rounded border-stone-300 text-stone-900 focus:ring-stone-400">
+                    <span>首行為詩題</span>
+                </label>
+                <div class="flex items-center gap-2">
+                    <button onclick="togglePasteModal(false)" class="text-xs text-stone-500 hover:text-stone-800 px-3 py-1.5 rounded-lg hover:bg-stone-100 transition">
+                        取消
+                    </button>
+                    <button onclick="parseAndAnalyzePastedPoem()" class="text-xs font-medium bg-stone-900 hover:bg-stone-800 text-white px-4 py-2 rounded-xl transition">
+                        自動偵測並填入分析
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- 主內容雙欄佈局 -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
@@ -1124,6 +1160,143 @@
                 reportLines.push("", "【格律診斷】", diagText);
             }
             copyToClipboard(reportLines.join("\n"), "已複製完整格律報告");
+        }
+
+        /**
+         * 貼上全詩自動斷句、智能偵測格律並填入分析
+         */
+        function togglePasteModal(forceState) {
+            const modal = document.getElementById("pastePoemModal");
+            if (!modal) return;
+            const shouldShow = typeof forceState === "boolean" ? forceState : modal.classList.contains("hidden");
+            if (shouldShow) {
+                modal.classList.remove("hidden");
+                const ta = document.getElementById("pastePoemTextarea");
+                if (ta) {
+                    ta.value = "";
+                    ta.focus();
+                }
+            } else {
+                modal.classList.add("hidden");
+            }
+        }
+
+        function parseAndAnalyzePastedPoem() {
+            const rawText = (document.getElementById("pastePoemTextarea")?.value || "").trim();
+            if (!rawText) {
+                showToast("請先貼上詩作內容");
+                return;
+            }
+
+            const hasTitle = document.getElementById("pasteHasTitle")?.checked;
+            let titleText = "";
+            let bodyText = rawText;
+
+            if (hasTitle) {
+                const rawLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (rawLines.length > 1) {
+                    titleText = rawLines[0];
+                    bodyText = rawLines.slice(1).join("\n");
+                }
+            }
+
+            // 依標點符號與換行切分詩句，僅保留漢字
+            let segments = bodyText
+                .split(/[，。！？；、,.\n\r\s]+/)
+                .map(s => cleanChineseChars(s))
+                .filter(Boolean);
+
+            // 若使用者貼入無標點的一整串漢字（如 20/28/40/56 字），自動按 5 或 7 字等分切句
+            if (segments.length === 1) {
+                const total = segments[0];
+                if (total.length === 20 || total.length === 40) {
+                    segments = total.match(/.{1,5}/g) || [];
+                } else if (total.length === 28 || total.length === 56) {
+                    segments = total.match(/.{1,7}/g) || [];
+                }
+            }
+
+            if (segments.length === 0) {
+                showToast("未能識別有效的漢字詩句");
+                return;
+            }
+
+            // 判斷五言或七言（統計每句字數眾數）
+            const count5 = segments.filter(s => s.length === 5).length;
+            const count7 = segments.filter(s => s.length === 7).length;
+            const charLen = count7 > count5 ? 7 : 5;
+
+            // 判斷絕句（4句）或律詩（8句）
+            const isLv = segments.length > 4;
+            const formPrefix = `${charLen === 7 ? "qi" : "wu"}${isLv ? "lv" : "jue"}`;
+
+            // 針對該詩體的 4 種起式與入韻組合進行評分，自動選出最吻合的定式
+            const candidates = [
+                `${formPrefix}_ping_no`,
+                `${formPrefix}_ping_yes`,
+                `${formPrefix}_ze_no`,
+                `${formPrefix}_ze_yes`
+            ];
+
+            let bestKey = candidates[0];
+            let bestScore = -Infinity;
+
+            userToneOverrides = {};
+            for (const key of candidates) {
+                const pat = PATTERNS[key];
+                let score = 0;
+
+                // 檢查首句入韻與否是否匹配首句尾字平仄
+                const firstLine = segments[0] || "";
+                if (firstLine.length >= charLen) {
+                    const lastCharTone = getCharInfo(firstLine[charLen - 1], 0, charLen - 1).tone;
+                    const expectsRhyme = key.endsWith("_yes");
+                    if ((expectsRhyme && lastCharTone === "P") || (!expectsRhyme && lastCharTone === "Z")) {
+                        score += 6;
+                    } else {
+                        score -= 6;
+                    }
+                }
+
+                // 逐句計算格律吻合度
+                const maxCheck = Math.min(segments.length, pat.lines.length);
+                for (let i = 0; i < maxCheck; i++) {
+                    const res = analyzeLine(i, segments[i], pat.lines[i], pat.rhymeLines.includes(i), null, null);
+                    res.statuses.forEach(st => {
+                        if (st === "ok" || st === "saved") score += 2;
+                        else if (st === "warn" || st === "warn_flex") score += 0.5;
+                        else if (st === "error") score -= 3;
+                    });
+                }
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestKey = key;
+                }
+            }
+
+            // 套用最佳偵測格式並填入各聯
+            const [detForm, detStart, detRhyme] = bestKey.split("_");
+            document.getElementById("presetSelector").value = "";
+            document.getElementById("poemForm").value = detForm;
+            document.getElementById("poemStart").value = detStart;
+            document.getElementById("poemRhyme").value = detRhyme;
+            buildCoupletInputs();
+
+            document.getElementById("poemTitle").value = titleText;
+            const targetCount = isLv ? 8 : 4;
+            for (let i = 0; i < targetCount; i++) {
+                const input = document.getElementById(`lineInput_${i}`);
+                if (input) input.value = segments[i] || "";
+            }
+
+            togglePasteModal(false);
+            renderDisplayAndAnalyze();
+
+            const formLabelMap = { wujue: "五言絕句", qijue: "七言絕句", wulv: "五言律詩", qilv: "七言律詩" };
+            const startLabel = detStart === "ping" ? "平起" : "仄起";
+            const rhymeLabel = detRhyme === "yes" ? "首句入韻" : "首句不入韻";
+            showToast(`已自動識別為：${formLabelMap[detForm]}・${startLabel}${rhymeLabel}`);
         }
 
         // 啟動初始化與視窗寬度監聽
