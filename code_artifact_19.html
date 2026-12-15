@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粵韻唐詩創作與格律工作坊</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #fafaf9;
+            color: #1c1917;
+        }
+        .font-poem {
+            font-family: 'Noto Serif TC', serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部簡約導航欄 -->
+    <header class="bg-white border-b border-stone-200 sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-7 h-7 rounded-lg bg-stone-900 text-white flex items-center justify-center font-poem font-bold text-sm">
+                    韻
+                </div>
+                <h1 class="text-base sm:text-lg font-semibold tracking-tight text-stone-800">
+                    粵韻唐詩創作工作坊
+                </h1>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <select id="presetSelector" onchange="loadPreset()" class="text-xs sm:text-sm bg-stone-100 hover:bg-stone-200/70 text-stone-700 rounded-lg px-2.5 py-1.5 border-0 focus:ring-2 focus:ring-stone-400 cursor-pointer transition">
+                    <option value="">載入經典範例...</option>
+                    <option value="wulv_ping">五律・王維〈山居秋暝〉</option>
+                    <option value="wulv_ao">五律・李白〈送友人〉</option>
+                    <option value="qijue_ze">七絕・王昌齡〈出塞〉</option>
+                    <option value="qilv_ze">七律・杜甫〈登高〉</option>
+                    <option value="wujue_ze">五絕・王維〈鹿柴〉</option>
+                </select>
+                <button onclick="clearAllInputs()" class="text-xs sm:text-sm text-stone-500 hover:text-stone-800 px-2.5 py-1.5 rounded-lg hover:bg-stone-100 transition">
+                    清空
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容雙欄佈局 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            
+            <!-- 左側主創作與顯示區 (8欄) -->
+            <div class="lg:col-span-8 space-y-4">
+                
+                <!-- 1. 格律下拉窗格 -->
+                <section class="bg-white rounded-2xl border border-stone-200/90 p-3.5 sm:p-4 shadow-sm">
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <div>
+                            <select id="poemForm" onchange="onFormatChange()" aria-label="詩體字數" class="w-full rounded-xl border border-stone-200 bg-stone-50/80 px-2.5 py-2 text-xs sm:text-sm text-stone-800 font-medium focus:bg-white focus:border-stone-400 focus:outline-none transition">
+                                <option value="wujue">五言絕句</option>
+                                <option value="qijue">七言絕句</option>
+                                <option value="wulv" selected>五言律詩</option>
+                                <option value="qilv">七言律詩</option>
+                            </select>
+                        </div>
+                        <div>
+                            <select id="poemStart" onchange="onFormatChange()" aria-label="首句起式" class="w-full rounded-xl border border-stone-200 bg-stone-50/80 px-2.5 py-2 text-xs sm:text-sm text-stone-800 font-medium focus:bg-white focus:border-stone-400 focus:outline-none transition">
+                                <option value="ping" selected>平起式</option>
+                                <option value="ze">仄起式</option>
+                            </select>
+                        </div>
+                        <div>
+                            <select id="poemRhyme" onchange="onFormatChange()" aria-label="首句入韻" class="w-full rounded-xl border border-stone-200 bg-stone-50/80 px-2.5 py-2 text-xs sm:text-sm text-stone-800 font-medium focus:bg-white focus:border-stone-400 focus:outline-none transition">
+                                <option value="no" selected>首句不入韻</option>
+                                <option value="yes">首句入韻</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. 純淨全詩顯示區 -->
+                <section id="poemDisplaySection" class="bg-white rounded-2xl border border-stone-200/90 p-5 sm:p-7 shadow-sm flex flex-col items-center justify-center min-h-[140px]">
+                    <h2 id="purePoemTitle" class="font-poem text-lg sm:text-xl font-bold text-stone-800 tracking-widest mb-3 empty:hidden"></h2>
+                    <div id="purePoemDisplay" class="w-full space-y-2.5 flex flex-col items-center justify-center">
+                        <!-- 動態顯示純淨全詩 -->
+                    </div>
+                </section>
+
+                <!-- 3. 創作與格律檢查區 -->
+                <section class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-100">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xs font-semibold text-stone-700">創作與格律檢查區</span>
+                            <span id="rhymeStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">尚未定韻</span>
+                        </div>
+                        <!-- 圖例說明 -->
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-stone-500">
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-blue-700"></span>必平</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-300"></span>倡平</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-600"></span>必仄</span>
+                            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-300"></span>倡仄</span>
+                            <span class="text-stone-300">|</span>
+                            <span class="text-emerald-600 font-medium">✓合律</span>
+                            <span class="text-indigo-600 font-medium">↺拗救</span>
+                            <span class="text-amber-600 font-medium">!警示</span>
+                            <span class="text-rose-600 font-medium">✗出律</span>
+                        </div>
+                    </div>
+
+                    <!-- 詩題輸入 -->
+                    <div>
+                        <input type="text"
+                               id="poemTitle"
+                               oninput="renderDisplayAndAnalyze()"
+                               placeholder="輸入詩題（選填）..."
+                               class="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-sm font-poem text-stone-800 placeholder-stone-400 focus:bg-white focus:border-stone-400 focus:outline-none transition">
+                    </div>
+
+                    <!-- 各聯輸入與逐字格律檢查格 -->
+                    <div id="coupletsInputContainer" class="space-y-3">
+                        <!-- 動態生成 -->
+                    </div>
+
+                    <!-- 格律診斷筆記 -->
+                    <div id="overallDiagnostics" class="pt-2.5 border-t border-stone-100 text-xs space-y-1">
+                        <!-- 動態顯示診斷結果 -->
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- 右側輔助工具欄 (4欄) -->
+            <aside class="lg:col-span-4 space-y-4">
+                
+                <!-- 匯出與複製 -->
+                <section class="bg-white rounded-2xl border border-stone-200/90 p-3.5 shadow-sm">
+                    <div class="text-xs font-semibold text-stone-700 mb-2.5">匯出與複製</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="copyPoemOnly()" class="flex items-center justify-center gap-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-medium py-2 px-3 transition">
+                            <span>複製純詩文</span>
+                        </button>
+                        <button onclick="copyFullReport()" class="flex items-center justify-center gap-1.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-stone-700 text-xs font-medium py-2 px-3 transition">
+                            <span>複製格律報告</span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 搜韻網（sou-yun.cn）平水韻查詢面板 -->
+                <section class="bg-white rounded-2xl border border-stone-200/90 p-3.5 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center space-x-1.5">
+                            <h2 class="text-xs font-semibold text-stone-700">平水韻查詢</h2>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-stone-100 text-stone-500">搜韻網</span>
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <button id="switchRhymeSourceBtn" onclick="toggleRhymePanelMode()" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200/70 text-stone-600 transition">
+                                切換內建字庫
+                            </button>
+                            <a href="https://sou-yun.cn/QR.aspx" target="_blank" rel="noopener noreferrer" title="在新分頁開啟搜韻網" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-900 hover:bg-stone-800 text-white transition inline-flex items-center gap-1">
+                                <span>新分頁</span>
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 模式 A：搜韻網 (sou-yun.cn/QR.aspx) 內嵌視窗 -->
+                    <div id="souYunFrameContainer" class="flex flex-col space-y-2">
+                        <div class="relative w-full h-[540px] rounded-xl overflow-hidden border border-stone-200 bg-stone-50">
+                            <iframe id="souYunIframe"
+                                    src="https://sou-yun.cn/QR.aspx"
+                                    title="搜韻網韻典查詢"
+                                    class="w-full h-full border-0"
+                                    loading="lazy"
+                                    referrerpolicy="no-referrer">
+                            </iframe>
+                        </div>
+                        <p class="text-[11px] text-stone-400 leading-relaxed">
+                            若因瀏覽器安全限制無法顯示上方頁面，可點擊右上角「新分頁」開啟，或點「切換內建字庫」。
+                        </p>
+                    </div>
+
+                    <!-- 模式 B：內建平水韻三十韻備援字庫 -->
+                    <div id="localRhymeContainer" class="hidden flex-col">
+                        <div class="flex items-center justify-end mb-2">
+                            <button id="toggleRhymeFontBtn" onclick="toggleRhymeFontSize()" class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200/70 text-stone-600 transition">
+                                放大字體
+                            </button>
+                        </div>
+                        <div class="space-y-2 mb-3">
+                            <input type="text" id="rhymeCharSearch" oninput="filterRhymeDictionary()" placeholder="輸入單字反查韻部（如：潮、棕、風）..." class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-800 placeholder-stone-400 focus:bg-white focus:border-stone-400 focus:outline-none">
+                            <select id="rhymeCategorySelect" onchange="onRhymeCategoryChange()" class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-xs text-stone-700 focus:bg-white focus:border-stone-400 focus:outline-none">
+                                <option value="ALL">全部三十平聲韻部</option>
+                            </select>
+                        </div>
+                        <div id="rhymeResultsBox" class="max-h-[420px] overflow-y-auto pr-1 space-y-2.5 text-xs">
+                            <!-- 動態顯示韻字 -->
+                        </div>
+                    </div>
+                </section>
+
+            </aside>
+        </div>
+    </main>
+
+    <!-- 底部提示 Toast -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+        已複製到剪貼簿
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 嚴格校勘版《平水韻》平聲三十韻常用字庫（擴充詩詞常用字並去重）
+         * ============================================================================
+         */
+        const RAW_PING_SHUI_RHYMES = {
+            "上平一東": "東同銅桐筒童中衷忠蟲終戎崇嵩弓躬宮融雄熊穹窮馮風楓豐充隆空公功工攻蒙籠洪紅鴻虹叢翁蔥聰通棕鬃椶蓬烘潼朧朦羾艟蘢沖盅彤菘嵩櫳氃",
+            "上平二冬": "冬農宗鍾鐘龍春松容蓉封胸雍濃重從逢縫峰鋒烽蛩慵恭供琮淙儂松鬆凶墉鏞傭溶榕榕顒憧",
+            "上平三江": "江缸窗邦降雙龐撞澄憧腔梆樁跫",
+            "上平四支": "支枝移為垂吹陂奇宜儀皮兒離施知馳池規危夷師姿遲龜眉悲之芝時詩棋旗辭詞期祠基疑姬絲司葵醫帷思滋持隨癡維卮麋螭麾墀彌慈遺肌脂雌披嬉尸狸炊湄籬茲差疲茨卑虧蕤騎歧岐誰斯私窺熙欺疵赀羈彝髭頤資糜飢衰錐姨楣夔涯伊追蓍緇萁箕椎篪萎匙脾坻嶷治驪綦怡尼漪牺曦畸椅",
+            "上平五微": "微薇暉輝徽揮韋圍幃違霏菲妃飛非扉肥威祈畿機幾譏磯稀希衣依歸饑誹晞葳巍沂妃緋",
+            "上平六魚": "魚漁初書舒居裾車渠余予譽輿餘胥狙鋤疏蔬梳虛噓墟徐豬閭廬驢諸儲除如墟茹沮徂龉於淤",
+            "上平七虞": "虞愚娛隅無蕪巫于盂衢儒襦濡須需朱珠株誅銖殊瑜榆愉逾渝區驅軀趨扶符芙雛敷膚夫趺紆輸樞廚俱駒模謨蒲胡湖瑚乎壺狐弧孤辜姑徒途塗圖屠奴吾梧吳租盧鱸蘆蘇酥烏污枯粗都鋪痛吁瞿孵逾萸姝拘",
+            "上平八齊": "齊黎犁梨妻萋淒堤低題提蹄啼雞稽兮倪霓西棲犀嘶撕梯鼙齎迷泥溪蹊圭閨攜畦嵇躋奚臍醯黧蠡醍",
+            "上平九佳": "佳街鞋牌柴釵差崖涯階偕諧骸排乖懷淮豺儕埋霾齋槐揩蛙楷",
+            "上平十灰": "灰恢魁隈回徊槐梅枚媒煤雷頹崔催摧堆陪杯醅嵬推開哀埃台苔該才材財裁栽來萊災猜孩徘徊坯賠孩",
+            "上平十一真": "真因茵辛新薪晨辰臣人仁神親申身賓濱鄰鱗珍塵陳春津秦頻蘋顰銀垠筠巾民貧淳醇純唇倫輪淪勻旬巡馴均臻榛姻宸寅彬洵諄椿詢恂甄莘堙",
+            "上平十二文": "文聞紋蚊雲分氛紛芬焚墳群裙君軍勤斤筋勳薰曛醺耘芸芹欣昕殷雯汾殷",
+            "上平十三元": "元原源沅媛園袁猿垣煩繁蕃樊翻萱喧冤言軒藩魂渾溫孫門尊存敦墩燉屯豚村盆奔論昏婚痕根恩吞昆鯤坤崙",
+            "上平十四寒": "寒韓翰丹單安鞍難餐灘壇檀彈殘干肝竿乾闌欄瀾蘭看刊丸完桓紈端湍酸團搏官觀冠巒鸞鑾歡寬盤蟠漫嘆邯鄲",
+            "上平十五刪": "刪潸關彎灣還環鬟寰班斑頒攀頑山閒艱間閑嫻慳殷扳綸蠻顏姦",
+            "下平一先": "先前千阡箋天堅肩賢弦煙燕蓮憐田填年顛巔牽妍研眠淵捐娟邊編懸泉遷仙鮮錢煎然延筵氈旃禪蟬纏連聯篇偏便綿全宣鐫穿川緣鳶船涎鞭專圓員乾虔愆權拳椽傳焉嫣舷濺咽",
+            "下平二蕭": "蕭簫挑貂刁凋雕迢條跳蜩調梟澆聊遼寥撩寮僚堯宵消霄銷超朝潮囂驕嬌焦蕉椒饒硝燒遙搖謠姚昭招飆標杓鑣瓢苗描貓要腰邀喬橋僑妖夭漂飄翹祧",
+            "下平三肴": "肴巢交郊茅嘲鈔包膠爻苞梢蛟庖匏坳敲胞拋蛟哮",
+            "下平四豪": "豪毫操條髦刀萄猱褒桃糟漕旄袍撓蒿濤皋號陶翱遨遭搔毛艘滔騷韜繰膏牢醪逃槽濠勞",
+            "下平五歌": "歌多羅河戈阿和波科柯陀娥蛾鵝蘿荷何過磨螺禾珂蓑婆坡呵哥軻沱哦那苛磋嵯",
+            "下平六麻": "麻花霞家茶華沙車牙蛇瓜斜邪芽嘉瑕紗鴉遮叉葩奢楂琶衙赊涯誇巴加耶嗟遐笳差蛙嘩",
+            "下平七陽": "陽楊揚香鄉光昌堂章張王房芳長塘妝常涼霜藏場央泱秧芳亡忘忙方漿良量羊洋償佯翔牆桑剛祥詳洋梁量莊黃倉皇裝殤湘箱創忘芒嘗償煌浪漿",
+            "下平八庚": "庚更羹盲橫觥彭棚亨英瑛烹平評京驚荊明盟鳴榮瑩兵兄卿生甥笙牲擎鯨迎行衡耕萌氓宏紘莖鶯櫻泓橙爭箏清情晴精睛菁晶盈楹瀛贏營嬰纓貞成盛城誠呈程聲征正輕名令并傾縈琼",
+            "下平九青": "青經形邢亭庭廷霆蜓停丁釘廳星腥醒惺娉靈齡鈴伶零聽冥銘瓶屏萍熒螢溟汀瞑",
+            "下平十蒸": "蒸承丞澄陵凌綾冰膺鷹應蠅繩乘升勝興仍兢矜征凝稱登燈僧增曾憎層能朋鵬弘肱騰藤恆馮",
+            "下平十一尤": "尤郵優憂流留榴劉由油游猶悠攸牛修羞秋周州洲舟酬讎柔疇籌稠丘邱抽瘳遒收鳩搜騶愁休囚求裘球仇浮謀眸矛侯猴喉謳鷗樓陬偷頭投鉤溝幽彪疣",
+            "下平十二侵": "侵尋潯林霖臨針斟沈心琴禽擒欽衾吟今襟金音陰岑簪壬任歆森禁滲",
+            "下平十三覃": "覃潭譚參驂南男諳庵含涵嵐蠶探貪耽湛堪談甘三酣柑籃藍擔簪",
+            "下平十四鹽": "鹽檐廉簾嫌嚴占髯謙纖簽瞻蟾炎添兼縑尖潛閻鐮粘淹鉗甜恬拈殲",
+            "下平十五咸": "咸鹹函緘岩讒銜帆衫杉監凡饞喃嵌"
+        };
+
+        const PING_SHUI_RHYMES = {};
+        const CHAR_TO_RHYMES = {};
+        for (const [rhymeName, charsStr] of Object.entries(RAW_PING_SHUI_RHYMES)) {
+            const uniqueChars = [...new Set([...charsStr])];
+            PING_SHUI_RHYMES[rhymeName] = uniqueChars.join("");
+            for (const ch of uniqueChars) {
+                if (!CHAR_TO_RHYMES[ch]) CHAR_TO_RHYMES[ch] = [];
+                if (!CHAR_TO_RHYMES[ch].includes(rhymeName)) {
+                    CHAR_TO_RHYMES[ch].push(rhymeName);
+                }
+            }
+        }
+
+        // 常見粵語讀音與聲調對照庫 (1,4為平; 2,3,5,6,7,8,9為仄)
+        const CANTONESE_DICT = {
+            "空": ["hung1", "P"], "山": ["saan1", "P"], "新": ["san1", "P"], "雨": ["jyu5", "Z"], "後": ["hau6", "Z"],
+            "天": ["tin1", "P"], "氣": ["hei3", "Z"], "晚": ["maan5", "Z"], "來": ["loi4", "P"], "秋": ["cau1", "P"],
+            "明": ["ming4", "P"], "月": ["jyut6", "Z"], "松": ["cung4", "P"], "間": ["gaan1", "P"], "照": ["ziu3", "Z"],
+            "清": ["cing1", "P"], "泉": ["cyun4", "P"], "石": ["sek6", "Z"], "上": ["soeng6", "Z"], "流": ["lau4", "P"],
+            "竹": ["zuk1", "Z"], "喧": ["hyun1", "P"], "歸": ["gwai1", "P"], "浣": ["wun5", "Z"], "女": ["neoi5", "Z"],
+            "蓮": ["lin4", "P"], "動": ["dung6", "Z"], "下": ["haa6", "Z"], "漁": ["jyu4", "P"], "舟": ["zau1", "P"],
+            "隨": ["ceoi4", "P"], "意": ["ji3", "Z"], "春": ["ceon1", "P"], "芳": ["fong1", "P"], "歇": ["hit3", "Z"],
+            "王": ["wong4", "P"], "孫": ["syun1", "P"], "自": ["zi6", "Z"], "可": ["ho2", "Z"], "留": ["lau4", "P"],
+            "青": ["cing1", "P"], "橫": ["waang4", "P"], "北": ["bak1", "Z"], "郭": ["gwok3", "Z"], "白": ["baak6", "Z"],
+            "水": ["seoi2", "Z"], "繞": ["jiu5", "Z"], "東": ["dung1", "P"], "城": ["sing4", "P"], "此": ["ci2", "Z"],
+            "地": ["dei6", "Z"], "一": ["jat1", "Z"], "為": ["wai4", "P"], "別": ["bit6", "Z"], "孤": ["gu1", "P"],
+            "蓬": ["pung4", "P"], "萬": ["maan6", "Z"], "里": ["lei5", "Z"], "征": ["zing1", "P"], "浮": ["fau4", "P"],
+            "雲": ["wan4", "P"], "遊": ["jau4", "P"], "子": ["zi2", "Z"], "落": ["lok6", "Z"], "日": ["jat6", "Z"],
+            "故": ["gu3", "Z"], "人": ["jan4", "P"], "情": ["cing4", "P"], "揮": ["fai1", "P"], "手": ["sau2", "Z"],
+            "茲": ["zi1", "P"], "去": ["heoi3", "Z"], "蕭": ["siu1", "P"], "班": ["baan1", "P"], "馬": ["maa5", "Z"],
+            "鳴": ["ming4", "P"], "秦": ["ceon4", "P"], "時": ["si4", "P"], "漢": ["hon3", "Z"], "關": ["gwaan1", "P"],
+            "長": ["coeng4", "P"], "還": ["waan4", "P"], "但": ["daan6", "Z"], "使": ["sai2", "Z"], "龍": ["lung4", "P"],
+            "飛": ["fei1", "P"], "將": ["zoeng3", "Z"], "在": ["zoi6", "Z"], "不": ["bat1", "Z"], "教": ["gaau3", "Z"],
+            "胡": ["wu4", "P"], "度": ["dou6", "Z"], "陰": ["jam1", "P"], "風": ["fung1", "P"], "急": ["gap1", "Z"],
+            "高": ["gou1", "P"], "猿": ["jyun4", "P"], "嘯": ["siu3", "Z"], "哀": ["oi1", "P"], "渚": ["zyu2", "Z"],
+            "沙": ["saa1", "P"], "鳥": ["niu5", "Z"], "迴": ["wui4", "P"], "無": ["mou4", "P"], "邊": ["bin1", "P"],
+            "木": ["muk6", "Z"], "下": ["haa6", "Z"], "盡": ["zeon6", "Z"], "江": ["gong1", "P"], "滾": ["gwan2", "Z"],
+            "萬": ["maan6", "Z"], "悲": ["bei1", "P"], "常": ["soeng4", "P"], "作": ["zok3", "Z"], "客": ["haak3", "Z"],
+            "百": ["baak3", "Z"], "年": ["nin4", "P"], "多": ["do1", "P"], "病": ["beng6", "Z"], "獨": ["duk6", "Z"],
+            "登": ["dang1", "P"], "臺": ["toi4", "P"], "艱": ["gaan1", "P"], "難": ["naan4", "P"], "苦": ["fu2", "Z"],
+            "恨": ["han6", "Z"], "繁": ["faan4", "P"], "霜": ["soeng1", "P"], "鬢": ["ban3", "Z"], "潦": ["lou5", "Z"],
+            "倒": ["dou2", "Z"], "停": ["ting4", "P"], "濁": ["zuk6", "Z"], "酒": ["zau2", "Z"], "杯": ["bui1", "P"],
+            "不": ["bat1", "Z"], "見": ["gin3", "Z"], "但": ["daan6", "Z"], "聞": ["man4", "P"], "語": ["jyu5", "Z"],
+            "響": ["hoeng2", "Z"], "返": ["faan2", "Z"], "景": ["ging2", "Z"], "入": ["jap6", "Z"], "深": ["sam1", "P"],
+            "林": ["lam4", "P"], "復": ["fuk6", "Z"], "苔": ["toi4", "P"], "棕": ["zung1", "P"], "潮": ["ciu4", "P"],
+            "看": ["hon1", "P"], "過": ["gwo1", "P"], "望": ["mong6", "Z"], "中": ["zung1", "P"], "行": ["hang4", "P"],
+            "花": ["faa1", "P"], "草": ["cou2", "Z"], "樹": ["syu6", "Z"], "鳥": ["niu5", "Z"], "蟲": ["cung4", "P"],
+            "魚": ["jyu4", "P"], "海": ["hoi2", "Z"], "河": ["ho4", "P"], "湖": ["wu4", "P"], "星": ["sing1", "P"],
+            "辰": ["san4", "P"], "霜": ["soeng1", "P"], "露": ["lou6", "Z"], "雪": ["syut3", "Z"], "霧": ["mou6", "Z"],
+            "雷": ["leoi4", "P"], "電": ["din6", "Z"], "夜": ["je6", "Z"], "朝": ["ziu1", "P"], "暮": ["mou6", "Z"],
+            "曉": ["hiu2", "Z"], "春": ["ceon1", "P"], "夏": ["haa6", "Z"], "秋": ["cau1", "P"], "冬": ["dung1", "P"],
+            "東": ["dung1", "P"], "南": ["naam4", "P"], "西": ["sai1", "P"], "北": ["bak1", "Z"], "上": ["soeng6", "Z"],
+            "下": ["haa6", "Z"], "左": ["zo2", "Z"], "右": ["jau6", "Z"], "前": ["cin4", "P"], "後": ["hau6", "Z"],
+            "內": ["noi6", "Z"], "外": ["ngoi6", "Z"], "遠": ["jyun5", "Z"], "近": ["gan6", "Z"], "深": ["sam1", "P"],
+            "淺": ["cin2", "Z"], "高": ["gou1", "P"], "低": ["dai1", "P"], "大": ["daai6", "Z"], "小": ["siu2", "Z"],
+            "長": ["coeng4", "P"], "短": ["dyun2", "Z"], "新": ["san1", "P"], "舊": ["gau6", "Z"], "古": ["gu2", "Z"],
+            "今": ["gam1", "P"], "紅": ["hung4", "P"], "綠": ["luk6", "Z"], "黃": ["wong4", "P"], "藍": ["laam4", "P"],
+            "紫": ["zi2", "Z"], "黑": ["hak1", "Z"], "白": ["baak6", "Z"], "金": ["gam1", "P"], "銀": ["ngan4", "P"],
+            "玉": ["juk6", "Z"], "珠": ["zyu1", "P"], "翠": ["ceoi3", "Z"], "碧": ["bik1", "Z"], "蒼": ["cong1", "P"],
+            "丹": ["daan1", "P"], "朱": ["zyu1", "P"], "素": ["sou3", "Z"], "幽": ["jau1", "P"], "靜": ["zing6", "Z"],
+            "閒": ["haan4", "P"], "忙": ["mong4", "P"], "喜": ["hei2", "Z"], "怒": ["nou6", "Z"], "哀": ["oi1", "P"],
+            "樂": ["lok6", "Z"], "愁": ["sau4", "P"], "思": ["si1", "P"], "念": ["nim6", "Z"], "憶": ["jik1", "Z"],
+            "夢": ["mung6", "Z"], "醒": ["sing2", "Z"], "醉": ["zeoi3", "Z"], "歌": ["go1", "P"], "舞": ["mou5", "Z"],
+            "琴": ["kam4", "P"], "棋": ["kei4", "P"], "書": ["syu1", "P"], "畫": ["waa6", "Z"], "詩": ["si1", "P"],
+            "酒": ["zau2", "Z"], "茶": ["caa4", "P"], "香": ["hoeng1", "P"], "煙": ["jin1", "P"], "火": ["fo2", "Z"],
+            "燈": ["dang1", "P"], "燭": ["zuk1", "Z"], "鏡": ["geng3", "Z"], "簾": ["lim4", "P"], "窗": ["coeng1", "P"],
+            "門": ["mun4", "P"], "戶": ["wu6", "Z"], "庭": ["ting4", "P"], "院": ["jyun2", "Z"], "樓": ["lau4", "P"],
+            "閣": ["gok3", "Z"], "臺": ["toi4", "P"], "亭": ["ting4", "P"], "橋": ["kiu4", "P"], "路": ["lou6", "Z"],
+            "道": ["dou6", "Z"], "村": ["cyun1", "P"], "野": ["je5", "Z"], "田": ["tin4", "P"], "園": ["jyun4", "P"],
+            "陌": ["mak6", "Z"], "巷": ["hong6", "Z"], "市": ["si5", "Z"], "朝": ["ciu4", "P"], "國": ["gwok3", "Z"],
+            "家": ["gaa1", "P"], "鄉": ["hoeng1", "P"], "客": ["haak3", "Z"], "主": ["zyu2", "Z"], "君": ["gwan1", "P"],
+            "臣": ["san4", "P"], "父": ["fu6", "Z"], "母": ["mou5", "Z"], "兄": ["hing1", "P"], "弟": ["dai6", "Z"],
+            "友": ["jau5", "Z"], "朋": ["pang4", "P"], "師": ["si1", "P"], "生": ["saang1", "P"], "老": ["lou5", "Z"],
+            "少": ["siu3", "Z"], "男": ["naam4", "P"], "女": ["neoi5", "Z"], "心": ["sam1", "P"], "身": ["san1", "P"],
+            "首": ["sau2", "Z"], "面": ["min6", "Z"], "目": ["muk6", "Z"], "眉": ["mei4", "P"], "眼": ["ngaan5", "Z"],
+            "耳": ["ji5", "Z"], "口": ["hau2", "Z"], "舌": ["sit6", "Z"], "手": ["sau2", "Z"], "足": ["zuk1", "Z"],
+            "血": ["hyut3", "Z"], "淚": ["leoi6", "Z"], "聲": ["sing1", "P"], "色": ["sik1", "Z"], "光": ["gwong1", "P"],
+            "影": ["jing2", "Z"], "形": ["jing4", "P"], "神": ["san4", "P"], "魂": ["wan4", "P"], "魄": ["paak3", "Z"],
+            "氣": ["hei3", "Z"], "力": ["lik6", "Z"], "功": ["gung1", "P"], "名": ["ming4", "P"], "利": ["lei6", "Z"],
+            "祿": ["luk6", "Z"], "壽": ["sau6", "Z"], "福": ["fuk1", "Z"], "禍": ["wo6", "Z"], "吉": ["gat1", "Z"],
+            "凶": ["hung1", "P"], "是": ["si6", "Z"], "非": ["fei1", "P"], "善": ["sin6", "Z"], "惡": ["ok3", "Z"],
+            "美": ["mei5", "Z"], "醜": ["cau2", "Z"], "真": ["zan1", "P"], "假": ["gaa2", "Z"], "虛": ["heoi1", "P"],
+            "實": ["sat6", "Z"], "有": ["jau5", "Z"], "無": ["mou4", "P"], "生": ["saang1", "P"], "死": ["sei2", "Z"],
+            "存": ["cyun4", "P"], "亡": ["mong4", "P"], "興": ["hing1", "P"], "衰": ["seoi1", "P"], "盛": ["sing6", "Z"],
+            "開": ["hoi1", "P"], "落": ["lok6", "Z"], "起": ["hei2", "Z"], "伏": ["fuk6", "Z"], "來": ["loi4", "P"],
+            "往": ["wong5", "Z"], "進": ["zeon3", "Z"], "退": ["teoi3", "Z"], "出": ["ceot1", "Z"], "入": ["jap6", "Z"],
+            "升": ["sing1", "P"], "沉": ["cam4", "P"], "浮": ["fau4", "P"], "聚": ["zeoi6", "Z"], "散": ["saan3", "Z"],
+            "離": ["lei4", "P"], "合": ["hap6", "Z"], "得": ["dak1", "Z"], "失": ["sat1", "Z"], "成": ["sing4", "P"],
+            "敗": ["baai6", "Z"], "勝": ["sing3", "Z"], "負": ["fu6", "Z"], "愛": ["oi3", "Z"], "恨": ["han6", "Z"],
+            "恩": ["jan1", "P"], "怨": ["jyun3", "Z"], "賞": ["soeng2", "Z"], "罰": ["fat6", "Z"], "褒": ["bou1", "P"],
+            "貶": ["bin2", "Z"], "問": ["man6", "Z"], "答": ["daap3", "Z"], "言": ["jin4", "P"], "語": ["jyu5", "Z"],
+            "笑": ["siu3", "Z"], "哭": ["huk1", "Z"], "啼": ["tai4", "P"], "號": ["hou4", "P"], "唱": ["coeng3", "Z"],
+            "吟": ["jam4", "P"], "詠": ["wing6", "Z"], "讀": ["duk6", "Z"], "寫": ["se2", "Z"], "聽": ["ting1", "P"],
+            "視": ["si6", "Z"], "觀": ["gun1", "P"], "察": ["caat3", "Z"], "知": ["zi1", "P"], "覺": ["gok3", "Z"],
+            "悟": ["ng6", "Z"], "迷": ["mai4", "P"], "疑": ["ji4", "P"], "信": ["seon3", "Z"], "願": ["jyun6", "Z"],
+            "求": ["kau4", "P"], "取": ["ceoi2", "Z"], "予": ["jyu5", "Z"], "送": ["sung3", "Z"], "迎": ["jing4", "P"],
+            "接": ["zip3", "Z"], "待": ["doi6", "Z"], "留": ["lau4", "P"], "別": ["bit6", "Z"], "寄": ["gei3", "Z"],
+            "懷": ["waai4", "P"], "感": ["gam2", "Z"], "應": ["jing1", "P"], "報": ["bou3", "Z"], "謝": ["ze6", "Z"],
+            "辭": ["ci4", "P"], "讓": ["joeng6", "Z"], "爭": ["zaang1", "P"], "奪": ["dyut6", "Z"], "戰": ["zin3", "Z"],
+            "守": ["sau2", "Z"], "攻": ["gung1", "P"], "破": ["po3", "Z"], "立": ["lap6", "Z"], "建": ["gin3", "Z"],
+            "設": ["cit3", "Z"], "修": ["sau1", "P"], "治": ["zi6", "Z"], "亂": ["lyun6", "Z"], "安": ["on1", "P"],
+            "危": ["ngai4", "P"], "定": ["ding6", "Z"], "變": ["bin3", "Z"], "化": ["faa3", "Z"], "常": ["soeng4", "P"],
+            "久": ["gau2", "Z"], "暫": ["zaam6", "Z"], "速": ["cuk1", "Z"], "遲": ["ci4", "P"], "早": ["zou2", "Z"],
+            "晚": ["maan5", "Z"], "初": ["co1", "P"], "終": ["zung1", "P"], "始": ["ci2", "Z"], "末": ["mut6", "Z"],
+            "本": ["bun2", "Z"], "源": ["jyun4", "P"], "流": ["lau4", "P"], "派": ["paai3", "Z"], "支": ["zi1", "P"],
+            "葉": ["jip6", "Z"], "根": ["gan1", "P"], "莖": ["ging3", "P"], "實": ["sat6", "Z"], "果": ["gwo2", "Z"],
+            "陋": ["lau6", "Z"], "室": ["sat1", "Z"], "銘": ["ming4", "P"], "德": ["dak1", "Z"], "馨": ["hing1", "P"]
+        };
+
+        // 現代粵語讀陽去(6)但中古屬平聲之常見字覆蓋表
+        const PING_OVERRIDE_SET = new Set([
+            "華", "斜", "家", "霞", "微", "儀", "涯", "牙", "衙", "茶", "麻", "蛇", "遮", "奢", "賒",
+            "汀", "聽", "醒", "冥", "銘", "瓶", "屏", "萍", "螢", "熒", "溟", "瞑", "棕", "潮"
+        ]);
+
+        // 常見入聲及確定仄聲字表（用於快速識別未知字）
+        const COMMON_ZE_CHARS = new Set([
+            ..."一七八九十百千億萬二三四五六上下左右前後內外大小多少長短高低深淺遠近厚薄輕重冷熱溫涼寒暑晴陰雨雪霜露霧風雲雷電日月星辰天地山水江河湖海溪澗泉源池塘洲渚沙石泥土塵埃草木花葉枝幹根莖果實五穀稻粱黍稷麥豆瓜蔬竹松柏梅蘭菊荷蓮柳楊桃李杏梨棗栗桑麻茶煙火燈燭光影聲色香味形神氣力心身首面目眉眼耳口鼻舌齒髮膚骨肉血淚汗精魂魄命運壽福祿禍吉凶是非善惡美醜真假虛實有無生死存亡興衰盛敗勝負得失成敗利害安危治亂動靜行止進退出入往來去留聚散離合悲歡喜怒哀樂愛恨恩怨情義道德仁智禮信忠孝節廉恥勇剛柔強弱貧富貴賤榮辱雅俗文武兵戰守攻勝敗"
+        ].filter(c => !CHAR_TO_RHYMES[c]));
+
+        // 背景非同步粵拼字典快取（若遇到本地字典沒有的冷門字，自動查閱並更新）
+        const ASYNC_JYUTPING_CACHE = {};
+        const PENDING_LOOKUPS = new Set();
+
+        async function fetchUnknownCharFromWeb(ch) {
+            if (PENDING_LOOKUPS.has(ch) || ASYNC_JYUTPING_CACHE[ch]) return;
+            PENDING_LOOKUPS.add(ch);
+            try {
+                // 使用開源粵拼字典 CDN 查詢或 Rime 粵拼詞庫
+                const res = await fetch(`https://cdn.jsdelivr.net/npm/jyutping@1.0.3/dict/${encodeURIComponent(ch)}.json`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.jyutping) {
+                        const jp = Array.isArray(data.jyutping) ? data.jyutping[0] : data.jyutping;
+                        const toneNum = jp.slice(-1);
+                        const isPing = (toneNum === "1" || toneNum === "4");
+                        ASYNC_JYUTPING_CACHE[ch] = [jp, isPing ? "P" : "Z"];
+                        renderDisplayAndAnalyze();
+                    }
+                }
+            } catch (e) {
+                // 離線或無網路時靜默忽略
+            } finally {
+                PENDING_LOOKUPS.delete(ch);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 2. 十六種標準唐詩格律譜
+         * P = 必平 (深藍) | p = 倡平 (淺藍) | Z = 必仄 (深紅) | z = 倡仄 (粉紅)
+         * ============================================================================
+         */
+        const PATTERNS = {
+            wujue: {
+                name: "五言絕句",
+                lines: 4,
+                charsPerLine: 5,
+                coupletNames: ["首聯", "尾聯"],
+                variants: {
+                    "ping_no": ["pPPZZ", "zZZPP", "zZPPZ", "pPZZP"],
+                    "ping_yes": ["pPZZP", "zZZPP", "zZPPZ", "pPZZP"],
+                    "ze_no": ["zZPPZ", "pPZZP", "pPPZZ", "zZZPP"],
+                    "ze_yes": ["zZZPP", "pPZZP", "pPPZZ", "zZZPP"]
+                }
+            },
+            qijue: {
+                name: "七言絕句",
+                lines: 4,
+                charsPerLine: 7,
+                coupletNames: ["首聯", "尾聯"],
+                variants: {
+                    "ping_yes": ["pPzZZPP", "zZpPZZP", "zZpPPZZ", "pPzZZPP"],
+                    "ping_no": ["pPzZPPZ", "zZpPZZP", "zZpPPZZ", "pPzZZPP"],
+                    "ze_yes": ["zZpPZZP", "pPzZZPP", "pPzZPPZ", "zZpPZZP"],
+                    "ze_no": ["zZpPPZZ", "pPzZZPP", "pPzZPPZ", "zZpPZZP"]
+                }
+            },
+            wulv: {
+                name: "五言律詩",
+                lines: 8,
+                charsPerLine: 5,
+                coupletNames: ["首聯", "頷聯", "頸聯", "尾聯"],
+                variants: {
+                    "ping_no": ["pPPZZ", "zZZPP", "zZPPZ", "pPZZP", "pPPZZ", "zZZPP", "zZPPZ", "pPZZP"],
+                    "ping_yes": ["pPZZP", "zZZPP", "zZPPZ", "pPZZP", "pPPZZ", "zZZPP", "zZPPZ", "pPZZP"],
+                    "ze_no": ["zZPPZ", "pPZZP", "pPPZZ", "zZZPP", "zZPPZ", "pPZZP", "pPPZZ", "zZZPP"],
+                    "ze_yes": ["zZZPP", "pPZZP", "pPPZZ", "zZZPP", "zZPPZ", "pPZZP", "pPPZZ", "zZZPP"]
+                }
+            },
+            qilv: {
+                name: "七言律詩",
+                lines: 8,
+                charsPerLine: 7,
+                coupletNames: ["首聯", "頷聯", "頸聯", "尾聯"],
+                variants: {
+                    "ping_yes": ["pPzZZPP", "zZpPZZP", "zZpPPZZ", "pPzZZPP", "pPzZPPZ", "zZpPZZP", "zZpPPZZ", "pPzZZPP"],
+                    "ping_no": ["pPzZPPZ", "zZpPZZP", "zZpPPZZ", "pPzZZPP", "pPzZPPZ", "zZpPZZP", "zZpPPZZ", "pPzZZPP"],
+                    "ze_yes": ["zZpPZZP", "pPzZZPP", "pPzZPPZ", "zZpPZZP", "zZpPPZZ", "pPzZZPP", "pPzZPPZ", "zZpPZZP"],
+                    "ze_no": ["zZpPPZZ", "pPzZZPP", "pPzZPPZ", "zZpPZZP", "zZpPPZZ", "pPzZZPP", "pPzZPPZ", "zZpPZZP"]
+                }
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 3. 應用程式狀態與核心查字函數
+         * ============================================================================
+         */
+        let lineInputs = [];
+        let userToneOverrides = {}; // key: "lineIdx_charIdx", value: "P" or "Z"
+        let rhymeFontLarge = false;
+        let isLocalRhymeMode = false;
+
+        function toggleRhymePanelMode() {
+            isLocalRhymeMode = !isLocalRhymeMode;
+            const frameBox = document.getElementById("souYunFrameContainer");
+            const localBox = document.getElementById("localRhymeContainer");
+            const switchBtn = document.getElementById("switchRhymeSourceBtn");
+
+            if (isLocalRhymeMode) {
+                frameBox.classList.add("hidden");
+                localBox.classList.remove("hidden");
+                localBox.classList.add("flex");
+                switchBtn.textContent = "返回搜韻網";
+            } else {
+                localBox.classList.add("hidden");
+                localBox.classList.remove("flex");
+                frameBox.classList.remove("hidden");
+                switchBtn.textContent = "切換內建字庫";
+            }
+        }
+
+        function getCurrentPatternConfig() {
+            const form = document.getElementById("poemForm").value;
+            const start = document.getElementById("poemStart").value;
+            const rhyme = document.getElementById("poemRhyme").value;
+            const base = PATTERNS[form];
+            const key = `${start}_${rhyme}`;
+            return {
+                ...base,
+                key,
+                patterns: base.variants[key]
+            };
+        }
+
+        function getCharInfo(char, lineIdx, charIdx) {
+            const overrideKey = `${lineIdx}_${charIdx}`;
+            const rhymes = CHAR_TO_RHYMES[char] || [];
+            const dictEntry = CANTONESE_DICT[char] || ASYNC_JYUTPING_CACHE[char];
+            let defaultTone = "Z";
+            let jyutping = "";
+            let isUnknown = false;
+
+            if (rhymes.length > 0 || PING_OVERRIDE_SET.has(char)) {
+                defaultTone = "P";
+                jyutping = dictEntry ? dictEntry[0] : "";
+            } else if (dictEntry) {
+                jyutping = dictEntry[0];
+                defaultTone = dictEntry[1];
+            } else if (COMMON_ZE_CHARS.has(char)) {
+                defaultTone = "Z";
+            } else {
+                // 不在任何已知字典的字：先預設仄聲，同時標記為未收錄字並觸發背景查詢
+                defaultTone = "Z";
+                isUnknown = true;
+                if (/[\u4e00-\u9fa5]/.test(char)) {
+                    fetchUnknownCharFromWeb(char);
+                }
+            }
+
+            const finalTone = userToneOverrides[overrideKey] || defaultTone;
+            return {
+                char,
+                tone: finalTone,
+                defaultTone,
+                isOverridden: Boolean(userToneOverrides[overrideKey]),
+                jyutping,
+                rhymes,
+                isUnknown
+            };
+        }
+
+        function toggleCharTone(lineIdx, charIdx) {
+            const text = (lineInputs[lineIdx] || "").replace(/[^\u4e00-\u9fa5]/g, "");
+            const ch = text[charIdx];
+            if (!ch) return;
+
+            const current = getCharInfo(ch, lineIdx, charIdx);
+            const nextTone = current.tone === "P" ? "Z" : "P";
+            const key = `${lineIdx}_${charIdx}`;
+
+            if (nextTone === current.defaultTone) {
+                delete userToneOverrides[key];
+            } else {
+                userToneOverrides[key] = nextTone;
+            }
+            renderDisplayAndAnalyze();
+        }
+
+        function isRhymePosition(lineIdx, charIdx, charsPerLine, isFirstLineRhymed) {
+            if (charIdx !== charsPerLine - 1) return false;
+            if (lineIdx === 0) return isFirstLineRhymed;
+            return (lineIdx % 2 === 1);
+        }
+
+        /**
+         * ============================================================================
+         * 4. 格律檢查與拗救辨識引擎
+         * ============================================================================
+         */
+        function analyzeLine(lineIdx, chars, patternStr, charsPerLine, isFirstLineRhymed) {
+            const len = chars.length;
+            const charInfos = chars.map((ch, idx) => getCharInfo(ch, lineIdx, idx));
+            const tones = charInfos.map(c => c.tone);
+            const toneStr = tones.join("");
+
+            const charStatuses = Array.from({ length: charsPerLine }, () => ({ code: "empty", symbol: "" }));
+            const diagnostics = [];
+
+            if (len === 0) {
+                return { charStatuses, diagnostics, isComplete: false, toneStr: "" };
+            }
+
+            for (let i = 0; i < len; i++) {
+                const req = patternStr[i];
+                const actual = tones[i];
+                const isStrict = (req === "P" || req === "Z");
+                const reqUpper = req.toUpperCase();
+
+                if (actual === reqUpper) {
+                    charStatuses[i] = { code: "ok", symbol: "✓" };
+                } else if (!isStrict) {
+                    charStatuses[i] = { code: "ok", symbol: "✓" };
+                } else {
+                    charStatuses[i] = { code: "error", symbol: "✗" };
+                }
+            }
+
+            const isRhymeLine = (lineIdx === 0 && isFirstLineRhymed) || (lineIdx % 2 === 1);
+
+            if (len === charsPerLine) {
+                // 1. 三平調檢查
+                if (toneStr.endsWith("PPP")) {
+                    for (let k = charsPerLine - 3; k < charsPerLine; k++) {
+                        charStatuses[k] = { code: "error", symbol: "✗" };
+                    }
+                    diagnostics.push({ type: "error", text: `第 ${lineIdx + 1} 句犯「三平調」大忌` });
+                }
+
+                // 2. 三仄尾檢查
+                if (toneStr.endsWith("ZZZ") && !patternStr.toUpperCase().endsWith("ZZZ")) {
+                    const thirdFromEnd = charsPerLine - 3;
+                    if (charStatuses[thirdFromEnd].code !== "error") {
+                        charStatuses[thirdFromEnd] = { code: "warn", symbol: "!" };
+                    }
+                    diagnostics.push({ type: "warn", text: `第 ${lineIdx + 1} 句出現「三仄尾」，建議改用平聲` });
+                }
+
+                // 3. 孤平與本句自救
+                if (charsPerLine === 5 && patternStr.toUpperCase() === "PPZZP") {
+                    if (tones[0] === "Z" && tones[1] === "P") {
+                        if (tones[2] === "Z") {
+                            charStatuses[0] = { code: "error", symbol: "✗" };
+                            charStatuses[2] = { code: "error", symbol: "✗" };
+                            diagnostics.push({ type: "error", text: `第 ${lineIdx + 1} 句犯「孤平」，可將第 3 字改平聲自救` });
+                        } else if (tones[2] === "P") {
+                            charStatuses[0] = { code: "rescue", symbol: "↺" };
+                            charStatuses[2] = { code: "rescue", symbol: "↺" };
+                            diagnostics.push({ type: "rescue", text: `第 ${lineIdx + 1} 句「孤平自救」成功` });
+                        }
+                    }
+                }
+                if (charsPerLine === 7 && patternStr.toUpperCase() === "ZZPPZZP") {
+                    if (tones[2] === "Z" && tones[3] === "P") {
+                        if (tones[4] === "Z") {
+                            charStatuses[2] = { code: "error", symbol: "✗" };
+                            charStatuses[4] = { code: "error", symbol: "✗" };
+                            diagnostics.push({ type: "error", text: `第 ${lineIdx + 1} 句犯「孤平」，可將第 5 字改平聲自救` });
+                        } else if (tones[4] === "P") {
+                            charStatuses[2] = { code: "rescue", symbol: "↺" };
+                            charStatuses[4] = { code: "rescue", symbol: "↺" };
+                            diagnostics.push({ type: "rescue", text: `第 ${lineIdx + 1} 句「孤平自救」成功` });
+                        }
+                    }
+                }
+
+                // 4. 出句特拗與本句自救
+                if (!isRhymeLine) {
+                    if (charsPerLine === 5 && patternStr.toUpperCase().endsWith("PPZ")) {
+                        if (tones[2] === "Z" && tones[3] === "P") {
+                            charStatuses[2] = { code: "rescue", symbol: "↺" };
+                            charStatuses[3] = { code: "rescue", symbol: "↺" };
+                            diagnostics.push({ type: "rescue", text: `第 ${lineIdx + 1} 句使用「特拗自救」` });
+                        }
+                    }
+                    if (charsPerLine === 7 && patternStr.toUpperCase().endsWith("PPZ")) {
+                        if (tones[4] === "Z" && tones[5] === "P") {
+                            charStatuses[4] = { code: "rescue", symbol: "↺" };
+                            charStatuses[5] = { code: "rescue", symbol: "↺" };
+                            diagnostics.push({ type: "rescue", text: `第 ${lineIdx + 1} 句使用「特拗自救」` });
+                        }
+                    }
+                }
+            }
+
+            return {
+                charStatuses,
+                diagnostics,
+                isComplete: len === charsPerLine,
+                toneStr,
+                charInfos
+            };
+        }
+
+        function checkCoupletDoubleRescue(evenLineIdx, lineResults, config) {
+            const oddIdx = evenLineIdx - 1;
+            const oddRes = lineResults[oddIdx];
+            const evenRes = lineResults[evenLineIdx];
+            if (!oddRes || !evenRes || !oddRes.isComplete || !evenRes.isComplete) return;
+
+            const n = config.charsPerLine;
+            const oddPat = config.patterns[oddIdx].toUpperCase();
+            const evenPat = config.patterns[evenLineIdx].toUpperCase();
+
+            if (n === 5 && oddPat.endsWith("PPZ") && evenPat === "PPZZP") {
+                const oddThirdZe = oddRes.toneStr[2] === "Z";
+                const evenThirdPing = evenRes.toneStr[2] === "P";
+                if (oddThirdZe && evenThirdPing) {
+                    evenRes.charStatuses[2] = { code: "rescue", symbol: "↺" };
+                    const isDouble = oddRes.toneStr[3] === "P";
+                    evenRes.diagnostics.push({
+                        type: "rescue",
+                        text: isDouble
+                            ? `第 ${oddIdx + 1}、${evenLineIdx + 1} 句構成完美「雙救」（本句自救＋對句相救）`
+                            : `第 ${evenLineIdx + 1} 句第 3 字改平，完成「對句相救」`
+                    });
+                }
+            }
+
+            if (n === 7 && oddPat.endsWith("PPZ") && evenPat === "ZZPPZZP") {
+                const oddFifthZe = oddRes.toneStr[4] === "Z";
+                const evenFifthPing = evenRes.toneStr[4] === "P";
+                if (oddFifthZe && evenFifthPing) {
+                    evenRes.charStatuses[4] = { code: "rescue", symbol: "↺" };
+                    const isDouble = oddRes.toneStr[5] === "P";
+                    evenRes.diagnostics.push({
+                        type: "rescue",
+                        text: isDouble
+                            ? `第 ${oddIdx + 1}、${evenLineIdx + 1} 句構成完美「雙救」（本句自救＋對句相救）`
+                            : `第 ${evenLineIdx + 1} 句第 5 字改平，完成「對句相救」`
+                    });
+                }
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. 介面渲染：動態生成輸入框、上方純淨顯示區、下方逐字格律檢查區
+         * ============================================================================
+         */
+        function buildCoupletInputs() {
+            const config = getCurrentPatternConfig();
+            const container = document.getElementById("coupletsInputContainer");
+            container.innerHTML = "";
+
+            const numCouplets = config.lines / 2;
+            for (let c = 0; c < numCouplets; c++) {
+                const oddIdx = c * 2;
+                const evenIdx = c * 2 + 1;
+                const coupletLabel = config.coupletNames[c] || `第${c + 1}聯`;
+
+                const rowDiv = document.createElement("div");
+                rowDiv.className = "rounded-xl border border-stone-200/80 bg-stone-50/50 p-3 space-y-2.5";
+
+                rowDiv.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- 出句 -->
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-medium text-stone-400 shrink-0 w-10">${coupletLabel}出</span>
+                                <input type="text"
+                                       id="lineInput_${oddIdx}"
+                                       maxlength="${config.charsPerLine + 4}"
+                                       value="${lineInputs[oddIdx] || ""}"
+                                       oninput="handleLineInput(${oddIdx}, this.value)"
+                                       placeholder="第 ${oddIdx + 1} 句（${config.charsPerLine} 字）"
+                                       class="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm font-poem tracking-widest text-stone-800 placeholder-stone-300 focus:border-stone-500 focus:outline-none transition">
+                            </div>
+                            <div id="checkGrid_${oddIdx}" class="pl-12 flex flex-nowrap items-center gap-1.5"></div>
+                        </div>
+                        <!-- 對句 -->
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-medium text-stone-400 shrink-0 w-10">${coupletLabel}對</span>
+                                <input type="text"
+                                       id="lineInput_${evenIdx}"
+                                       maxlength="${config.charsPerLine + 4}"
+                                       value="${lineInputs[evenIdx] || ""}"
+                                       oninput="handleLineInput(${evenIdx}, this.value)"
+                                       placeholder="第 ${evenIdx + 1} 句（${config.charsPerLine} 字）"
+                                       class="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-sm font-poem tracking-widest text-stone-800 placeholder-stone-300 focus:border-stone-500 focus:outline-none transition">
+                            </div>
+                            <div id="checkGrid_${evenIdx}" class="pl-12 flex flex-nowrap items-center gap-1.5"></div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(rowDiv);
+            }
+        }
+
+        function handleLineInput(idx, val) {
+            lineInputs[idx] = val;
+            renderDisplayAndAnalyze();
+        }
+
+        function renderPurePoemDisplay(config, cleanLines) {
+            const titleEl = document.getElementById("purePoemTitle");
+            const displayEl = document.getElementById("purePoemDisplay");
+            const displaySec = document.getElementById("poemDisplaySection");
+            const titleVal = document.getElementById("poemTitle").value.trim();
+
+            titleEl.textContent = titleVal;
+
+            const containerWidth = displaySec ? displaySec.clientWidth : window.innerWidth;
+            const isSeven = config.charsPerLine === 7;
+            const canSideBySide = isSeven ? containerWidth >= 680 : containerWidth >= 520;
+
+            const numCouplets = config.lines / 2;
+            let html = "";
+
+            for (let c = 0; c < numCouplets; c++) {
+                const oddIdx = c * 2;
+                const evenIdx = c * 2 + 1;
+                const oddChars = cleanLines[oddIdx] || [];
+                const evenChars = cleanLines[evenIdx] || [];
+
+                const renderPureLine = (chars) => {
+                    if (chars.length === 0) {
+                        const dots = Array.from({ length: config.charsPerLine }, () =>
+                            `<span class="inline-block w-3.5 h-3.5 rounded-full border border-stone-200/80"></span>`
+                        ).join("");
+                        return `<div class="flex items-center justify-center space-x-2.5 py-1">${dots}</div>`;
+                    }
+                    const padded = Array.from({ length: config.charsPerLine }, (_, idx) => chars[idx] || "　").join("");
+                    return `<div class="font-poem text-xl sm:text-2xl font-medium text-stone-800 tracking-[0.28em] pl-[0.28em] whitespace-nowrap text-center">${padded}</div>`;
+                };
+
+                if (canSideBySide) {
+                    html += `
+                        <div class="flex items-center justify-center gap-8 sm:gap-12 w-full">
+                            ${renderPureLine(oddChars)}
+                            ${renderPureLine(evenChars)}
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="flex flex-col items-center justify-center space-y-2 w-full">
+                            ${renderPureLine(oddChars)}
+                            ${renderPureLine(evenChars)}
+                        </div>
+                    `;
+                }
+            }
+
+            displayEl.innerHTML = html;
+        }
+
+        function renderDisplayAndAnalyze() {
+            const config = getCurrentPatternConfig();
+            const isFirstLineRhymed = document.getElementById("poemRhyme").value === "yes";
+
+            const cleanLines = [];
+            for (let i = 0; i < config.lines; i++) {
+                const raw = lineInputs[i] || "";
+                const chars = raw.replace(/[^\u4e00-\u9fa5]/g, "").slice(0, config.charsPerLine).split("");
+                cleanLines.push(chars);
+            }
+
+            renderPurePoemDisplay(config, cleanLines);
+
+            const lineResults = [];
+            for (let i = 0; i < config.lines; i++) {
+                const res = analyzeLine(i, cleanLines[i], config.patterns[i], config.charsPerLine, isFirstLineRhymed);
+                lineResults.push(res);
+                if (i % 2 === 1) {
+                    checkCoupletDoubleRescue(i, lineResults, config);
+                }
+            }
+
+            const rhymePositions = [];
+            for (let l = 0; l < config.lines; l++) {
+                const lastIdx = config.charsPerLine - 1;
+                if (isRhymePosition(l, lastIdx, config.charsPerLine, isFirstLineRhymed) && cleanLines[l][lastIdx]) {
+                    const info = getCharInfo(cleanLines[l][lastIdx], l, lastIdx);
+                    rhymePositions.push({ lineIdx: l, charIdx: lastIdx, info });
+                }
+            }
+
+            let targetRhymeGroup = null;
+            if (rhymePositions.length > 0) {
+                const firstRhymeChar = rhymePositions[0].info;
+                if (firstRhymeChar.rhymes.length > 0) {
+                    targetRhymeGroup = firstRhymeChar.rhymes[0];
+                }
+            }
+
+            const rhymeDiagnostics = [];
+            rhymePositions.forEach((rp, idx) => {
+                const res = lineResults[rp.lineIdx];
+                if (rp.info.tone !== "P") {
+                    res.charStatuses[rp.charIdx] = { code: "error", symbol: "✗" };
+                    rhymeDiagnostics.push({ type: "error", text: `第 ${rp.lineIdx + 1} 句韻腳「${rp.info.char}」須押平聲` });
+                } else if (idx > 0 && targetRhymeGroup && rp.info.rhymes.length > 0) {
+                    if (!rp.info.rhymes.includes(targetRhymeGroup)) {
+                        res.charStatuses[rp.charIdx] = { code: "error", symbol: "✗" };
+                        rhymeDiagnostics.push({
+                            type: "error",
+                            text: `第 ${rp.lineIdx + 1} 句韻腳「${rp.info.char}」（${rp.info.rhymes.join("/")}）與首韻「${targetRhymeGroup}」出韻`
+                        });
+                    }
+                }
+            });
+
+            const badge = document.getElementById("rhymeStatusBadge");
+            if (targetRhymeGroup) {
+                badge.textContent = `韻部：${targetRhymeGroup}`;
+                badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80";
+            } else if (rhymePositions.length > 0) {
+                badge.textContent = `韻腳：${rhymePositions[0].info.char}`;
+                badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-700";
+            } else {
+                badge.textContent = "尚未定韻";
+                badge.className = "text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-500";
+            }
+
+            for (let lineIdx = 0; lineIdx < config.lines; lineIdx++) {
+                const gridEl = document.getElementById(`checkGrid_${lineIdx}`);
+                if (!gridEl) continue;
+
+                const patternStr = config.patterns[lineIdx];
+                const lineResult = lineResults[lineIdx];
+                const chars = cleanLines[lineIdx];
+                let cardsHtml = "";
+
+                for (let i = 0; i < config.charsPerLine; i++) {
+                    const ch = chars[i] || "";
+                    const reqChar = patternStr[i];
+                    const cInfo = ch ? getCharInfo(ch, lineIdx, i) : null;
+                    const actual = cInfo ? cInfo.tone : null;
+                    const status = lineResult ? lineResult.charStatuses[i] : { code: "empty", symbol: "" };
+
+                    let barBg = "bg-blue-700";
+                    if (reqChar === "P") barBg = "bg-blue-700";
+                    else if (reqChar === "p") barBg = "bg-sky-300";
+                    else if (reqChar === "Z") barBg = "bg-rose-600";
+                    else if (reqChar === "z") barBg = "bg-rose-300";
+
+                    let symbolColor = "text-emerald-600";
+                    let boxBorder = "border-stone-200 bg-white";
+                    if (!ch) {
+                        boxBorder = "border-dashed border-stone-200 bg-white/60";
+                    } else if (status.code === "error") {
+                        symbolColor = "text-rose-600";
+                        boxBorder = "border-rose-300 bg-rose-50/40";
+                    } else if (status.code === "warn") {
+                        symbolColor = "text-amber-600";
+                        boxBorder = "border-amber-300 bg-amber-50/40";
+                    } else if (status.code === "rescue") {
+                        symbolColor = "text-indigo-600";
+                        boxBorder = "border-indigo-300 bg-indigo-50/40";
+                    }
+
+                    const tooltipInfo = cInfo ? [
+                        `「${cInfo.char}」${actual === "P" ? "平聲" : "仄聲"}${cInfo.isUnknown ? "（字典未收錄・預設仄）" : ""}`,
+                        cInfo.jyutping ? `粵音: ${cInfo.jyutping}` : "",
+                        cInfo.rhymes.length > 0 ? `韻部: ${cInfo.rhymes.join("/")}` : "",
+                        "點擊切換平仄"
+                    ].filter(Boolean).join("｜") : "";
+
+                    cardsHtml += `
+                        <button type="button"
+                                onclick="toggleCharTone(${lineIdx}, ${i})"
+                                title="${tooltipInfo}"
+                                class="relative flex flex-col items-center justify-center rounded-lg border ${boxBorder} w-8 h-9 sm:w-9 sm:h-10 overflow-hidden transition select-none ${ch ? 'hover:border-stone-400 cursor-pointer active:scale-95' : 'cursor-default'}">
+                            <span class="absolute top-0 inset-x-0 h-1.5 ${barBg}"></span>
+                            <span class="mt-1 font-poem text-base sm:text-lg font-bold leading-none ${ch ? 'text-stone-800' : 'text-transparent'}">
+                                ${ch || "字"}
+                            </span>
+                            ${ch && status.symbol ? `
+                                <span class="absolute top-1.5 right-0.5 text-[9px] font-bold leading-none ${symbolColor}">
+                                    ${status.symbol}
+                                </span>
+                            ` : ""}
+                        </button>
+                    `;
+                }
+                gridEl.innerHTML = cardsHtml;
+            }
+
+            const diagContainer = document.getElementById("overallDiagnostics");
+            const allDiags = [
+                ...lineResults.flatMap(r => r.diagnostics),
+                ...rhymeDiagnostics
+            ];
+
+            if (allDiags.length === 0) {
+                diagContainer.innerHTML = `<div class="text-emerald-600 flex items-center gap-1.5"><span>✓</span><span>全詩平仄與韻部皆符合格律規範。</span></div>`;
+            } else {
+                diagContainer.innerHTML = allDiags.map(d => {
+                    let color = "text-stone-600";
+                    let icon = "•";
+                    if (d.type === "error") { color = "text-rose-600"; icon = "✗"; }
+                    else if (d.type === "warn") { color = "text-amber-600"; icon = "!"; }
+                    else if (d.type === "rescue") { color = "text-indigo-600"; icon = "↺"; }
+                    return `<div class="${color} flex items-start gap-1.5"><span class="font-bold">${icon}</span><span>${d.text}</span></div>`;
+                }).join("");
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. 預設經典詩作與平水韻查詢工具
+         * ============================================================================
+         */
+        const PRESETS = {
+            wulv_ping: {
+                form: "wulv", start: "ping", rhyme: "no",
+                title: "山居秋暝",
+                lines: ["空山新雨後", "天氣晚來秋", "明月松間照", "清泉石上流", "竹喧歸浣女", "蓮動下漁舟", "隨意春芳歇", "王孫自可留"]
+            },
+            wulv_ao: {
+                form: "wulv", start: "ping", rhyme: "no",
+                title: "送友人",
+                lines: ["青山橫北郭", "白水繞東城", "此地一為別", "孤蓬萬里征", "浮雲遊子意", "落日故人情", "揮手自茲去", "蕭蕭班馬鳴"]
+            },
+            qijue_ze: {
+                form: "qijue", start: "ze", rhyme: "yes",
+                title: "出塞",
+                lines: ["秦時明月漢時關", "萬里長征人未還", "但使龍城飛將在", "不教胡馬度陰山"]
+            },
+            qilv_ze: {
+                form: "qilv", start: "ze", rhyme: "yes",
+                title: "登高",
+                lines: ["風急天高猿嘯哀", "渚清沙白鳥飛迴", "無邊落木蕭蕭下", "不盡長江滾滾來", "萬里悲秋常作客", "百年多病獨登臺", "艱難苦恨繁霜鬢", "潦倒新停濁酒杯"]
+            },
+            wujue_ze: {
+                form: "wujue", start: "ze", rhyme: "no",
+                title: "鹿柴",
+                lines: ["空山不見人", "但聞人語響", "返景入深林", "復照青苔上"]
+            }
+        };
+
+        function loadPreset() {
+            const key = document.getElementById("presetSelector").value;
+            if (!key || !PRESETS[key]) return;
+            const p = PRESETS[key];
+
+            document.getElementById("poemForm").value = p.form;
+            document.getElementById("poemStart").value = p.start;
+            document.getElementById("poemRhyme").value = p.rhyme;
+            document.getElementById("poemTitle").value = p.title;
+
+            userToneOverrides = {};
+            lineInputs = [...p.lines];
+            buildCoupletInputs();
+            renderDisplayAndAnalyze();
+        }
+
+        function onFormatChange() {
+            userToneOverrides = {};
+            buildCoupletInputs();
+            renderDisplayAndAnalyze();
+        }
+
+        function clearAllInputs() {
+            document.getElementById("presetSelector").value = "";
+            document.getElementById("poemTitle").value = "";
+            lineInputs = [];
+            userToneOverrides = {};
+            buildCoupletInputs();
+            renderDisplayAndAnalyze();
+        }
+
+        function initRhymeExplorer() {
+            const select = document.getElementById("rhymeCategorySelect");
+            Object.keys(PING_SHUI_RHYMES).forEach(rhymeName => {
+                const opt = document.createElement("option");
+                opt.value = rhymeName;
+                opt.textContent = rhymeName;
+                select.appendChild(opt);
+            });
+            filterRhymeDictionary();
+        }
+
+        function onRhymeCategoryChange() {
+            const selectedCat = document.getElementById("rhymeCategorySelect").value;
+            if (selectedCat !== "ALL") {
+                rhymeFontLarge = true;
+            } else {
+                rhymeFontLarge = false;
+            }
+            updateRhymeFontButton();
+            filterRhymeDictionary();
+        }
+
+        function toggleRhymeFontSize() {
+            rhymeFontLarge = !rhymeFontLarge;
+            updateRhymeFontButton();
+            filterRhymeDictionary();
+        }
+
+        function updateRhymeFontButton() {
+            const btn = document.getElementById("toggleRhymeFontBtn");
+            if (!btn) return;
+            if (rhymeFontLarge) {
+                btn.textContent = "標準字體";
+                btn.className = "text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-800 text-white transition";
+            } else {
+                btn.textContent = "放大字體";
+                btn.className = "text-[11px] font-medium px-2 py-0.5 rounded-md bg-stone-100 hover:bg-stone-200/70 text-stone-600 transition";
+            }
+        }
+
+        function filterRhymeDictionary() {
+            const query = document.getElementById("rhymeCharSearch").value.trim();
+            const selectedCat = document.getElementById("rhymeCategorySelect").value;
+            const box = document.getElementById("rhymeResultsBox");
+            const firstChar = query ? [...query][0] : "";
+
+            let entries = Object.entries(PING_SHUI_RHYMES);
+            if (selectedCat !== "ALL") {
+                entries = entries.filter(([name]) => name === selectedCat);
+            }
+            if (firstChar) {
+                entries = entries.filter(([_, chars]) => chars.includes(firstChar));
+            }
+
+            if (entries.length === 0) {
+                box.innerHTML = `<div class="text-center py-6 text-stone-400">未在平水韻平聲部找到「${firstChar}」（可能為仄聲字）</div>`;
+                return;
+            }
+
+            const isLargeView = rhymeFontLarge || entries.length === 1;
+            const charStyleClass = isLargeView
+                ? "font-poem text-lg sm:text-xl text-stone-800 leading-loose tracking-[0.22em] break-all select-all"
+                : "font-poem text-sm text-stone-700 leading-relaxed tracking-wider break-all select-all";
+
+            box.innerHTML = entries.map(([name, chars]) => {
+                let displayChars = chars;
+                if (firstChar) {
+                    displayChars = chars.split("").map(c =>
+                        c === firstChar
+                            ? `<span class="bg-blue-600 text-white px-1 rounded font-bold">${c}</span>`
+                            : c
+                    ).join("");
+                }
+                return `
+                    <div class="p-3 rounded-xl bg-stone-50 border border-stone-100">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-semibold text-stone-800">${name}</span>
+                            <span class="text-[10px] text-stone-400">${chars.length} 字</span>
+                        </div>
+                        <div class="${charStyleClass}">${displayChars}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /**
+         * ============================================================================
+         * 7. 匯出與一鍵複製功能
+         * ============================================================================
+         */
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("opacity-0");
+            setTimeout(() => toast.classList.add("opacity-0"), 2200);
+        }
+
+        function copyTextFallback(text) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("已複製到剪貼簿");
+            } catch (err) {
+                showToast("複製失敗，請手動選取複製");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyPoemOnly() {
+            const config = getCurrentPatternConfig();
+            const title = document.getElementById("poemTitle").value.trim();
+            const lines = [];
+            for (let i = 0; i < config.lines; i++) {
+                const clean = (lineInputs[i] || "").replace(/[^\u4e00-\u9fa5]/g, "");
+                if (clean) {
+                    lines.push(clean + (i % 2 === 1 ? "。" : "，"));
+                }
+            }
+            if (lines.length === 0) {
+                showToast("尚未輸入任何詩句");
+                return;
+            }
+            const output = (title ? `《${title}》\n` : "") + lines.join("\n");
+            copyTextFallback(output);
+        }
+
+        function copyFullReport() {
+            const config = getCurrentPatternConfig();
+            const title = document.getElementById("poemTitle").value.trim() || "無題";
+            const badge = document.getElementById("rhymeStatusBadge").textContent;
+            const startText = document.getElementById("poemStart").value === "ping" ? "平起" : "仄起";
+            const rhymeText = document.getElementById("poemRhyme").value === "yes" ? "首句入韻" : "首句不入韻";
+
+            let report = `【${title}】\n格律：${config.name}（${startText}・${rhymeText}）｜${badge}\n----------------------------------------\n`;
+
+            for (let i = 0; i < config.lines; i++) {
+                const clean = (lineInputs[i] || "").replace(/[^\u4e00-\u9fa5]/g, "");
+                if (!clean) continue;
+                const tones = clean.split("").map((ch, idx) => getCharInfo(ch, i, idx).tone === "P" ? "平" : "仄").join("");
+                report += `${clean}　[${tones}]\n`;
+            }
+
+            copyTextFallback(report);
+        }
+
+        // 啟動初始化與視窗寬度監聽
+        window.addEventListener("DOMContentLoaded", () => {
+            initRhymeExplorer();
+            buildCoupletInputs();
+            renderDisplayAndAnalyze();
+
+            const displaySec = document.getElementById("poemDisplaySection");
+            if (displaySec && typeof ResizeObserver !== "undefined") {
+                const ro = new ResizeObserver(() => {
+                    renderDisplayAndAnalyze();
+                });
+                ro.observe(displaySec);
+            }
+        });
+    </script>
+</body>
+</html>
