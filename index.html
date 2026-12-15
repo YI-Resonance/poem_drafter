@@ -328,8 +328,8 @@
         // 自動從開源 CDN 載入完整《平水韻》與 Rime 粵拼兩萬字詞庫並快取到瀏覽器
         async function loadFullOpenSourceDictionaries() {
             const statusEl = document.getElementById("dictLoadStatus");
-            const cacheKeyJP = "yue_tang_full_jp_v2";
-            const cacheKeyPS = "yue_tang_full_ps_v2";
+            const cacheKeyJP = "yue_tang_full_jp_v3";
+            const cacheKeyPS = "yue_tang_full_ps_v3";
 
             try {
                 // 1. 檢查 localStorage 是否已有完整快取
@@ -355,22 +355,37 @@
                     fetch("https://raw.githubusercontent.com/chinese-poetry/chinese-poetry/master/%E5%85%A8%E5%94%90%E8%AF%97/pingshui.json")
                 ]);
 
-                // 解析 Rime 粵拼兩萬字詞庫
+                // 解析 Rime 粵拼兩萬字詞庫（蒐集多音字並依詞頻權重選出最常用讀音）
                 if (jpRes.status === "fulfilled" && jpRes.value.ok) {
                     const yamlText = await jpRes.value.text();
                     const lines = yamlText.split("\n");
-                    const jpMap = {};
+                    const rawMultiMap = {};
                     for (const line of lines) {
                         if (!line || line.startsWith("#") || line.startsWith("---") || line.startsWith("...")) continue;
                         const parts = line.split("\t");
                         if (parts.length >= 2) {
                             const ch = parts[0].trim();
                             const pron = parts[1].trim();
-                            if (ch.length === 1 && /[\u4e00-\u9fa5]/.test(ch) && !jpMap[ch]) {
-                                jpMap[ch] = pron;
+                            const weightStr = (parts[2] || "0").trim().replace("%", "");
+                            const weight = parseFloat(weightStr) || 0;
+                            if (ch.length === 1 && /[\u4e00-\u9fa5]/.test(ch)) {
+                                if (!rawMultiMap[ch]) rawMultiMap[ch] = [];
+                                rawMultiMap[ch].push({ pron, weight });
                             }
                         }
                     }
+
+                    const jpMap = {};
+                    for (const [ch, list] of Object.entries(rawMultiMap)) {
+                        // 依詞頻權重由高至低排序，確保最常用粵音排在第一位
+                        list.sort((a, b) => b.weight - a.weight);
+                        // 儲存格式：字串（主讀音）或物件 { main, all }
+                        const uniqueProns = [...new Set(list.map(item => item.pron))];
+                        jpMap[ch] = uniqueProns.length > 1
+                            ? { main: uniqueProns[0], all: uniqueProns }
+                            : uniqueProns[0];
+                    }
+
                     if (Object.keys(jpMap).length > 5000) {
                         FULL_JYUTPING_MAP = jpMap;
                         try { localStorage.setItem(cacheKeyJP, JSON.stringify(jpMap)); } catch (e) {}
@@ -515,13 +530,34 @@
 
             const rhymes = CHAR_TO_RHYMES[char] || [];
             const fullPs = FULL_PINGSHUI_MAP[char];
-            const jp = FULL_JYUTPING_MAP[char] || "";
+            const jpEntry = FULL_JYUTPING_MAP[char];
+
+            const allProns = Array.isArray(jpEntry)
+                ? jpEntry
+                : (jpEntry && typeof jpEntry === "object" ? jpEntry.all : (jpEntry ? [jpEntry] : []));
+            let jp = allProns[0] || "";
+
+            // 輔助函數：判斷單一粵拼是否為平聲（非 p/t/k 入聲且聲調為 1 或 4）
+            const isJyutpingPing = (pron) => {
+                if (!pron || /[ptk]\d?$/.test(pron)) return false;
+                const m = pron.match(/(\d)$/);
+                return m ? (m[1] === "1" || m[1] === "4") : false;
+            };
+
+            // 若該字在平水韻平聲韻部中（如「孫」上平十三元、「排」上平九佳），且多音字中含有平聲讀音，優先採用平聲讀音
+            if (rhymes.length > 0 && allProns.length > 1 && !isJyutpingPing(jp)) {
+                const pingPron = allProns.find(p => isJyutpingPing(p));
+                if (pingPron) jp = pingPron;
+            }
+
+            const otherProns = allProns.filter(p => p !== jp);
+            const pronDisplay = otherProns.length > 0 ? `${jp}｜又讀:${otherProns.slice(0, 2).join("/")}` : jp;
 
             // 1. 若在古平今仄覆蓋表中，優先判為平聲
             if (PING_OVERRIDE_SET.has(char)) {
                 return {
                     tone: "P",
-                    jyutping: jp || "古平",
+                    jyutping: pronDisplay || "古平",
                     rhymes: rhymes.length ? rhymes : (fullPs ? fullPs.rhymes : []),
                     source: "平水韻"
                 };
@@ -533,7 +569,7 @@
                 if (isRuSheng) {
                     return {
                         tone: "Z",
-                        jyutping: jp,
+                        jyutping: pronDisplay,
                         rhymes: fullPs ? fullPs.rhymes : [],
                         source: "粵語入聲"
                     };
@@ -544,7 +580,7 @@
                     const isPing = (toneDigit === "1" || toneDigit === "4");
                     return {
                         tone: isPing ? "P" : "Z",
-                        jyutping: jp,
+                        jyutping: pronDisplay,
                         rhymes: isPing ? (rhymes.length ? rhymes : (fullPs ? fullPs.rhymes : [])) : (fullPs ? fullPs.rhymes : []),
                         source: "粵拼全庫"
                     };
