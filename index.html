@@ -333,8 +333,8 @@
         // 自動從開源 CDN 載入完整《平水韻》與 Rime 粵拼兩萬字詞庫並快取到瀏覽器
         async function loadFullOpenSourceDictionaries() {
             const statusEl = document.getElementById("dictLoadStatus");
-            const cacheKeyJP = "yue_tang_full_jp_v1";
-            const cacheKeyPS = "yue_tang_full_ps_v1";
+            const cacheKeyJP = "yue_tang_full_jp_v2";
+            const cacheKeyPS = "yue_tang_full_ps_v2";
 
             try {
                 // 1. 檢查 localStorage 是否已有完整快取
@@ -539,12 +539,27 @@
                 }
             }
 
-            // 優先順序：1. 平水韻平聲字庫 / 覆蓋表 -> 2. 完整粵拼聲調 (1,4聲為平; 其餘為仄) -> 3. 完整平水韻聲調
-            if (rhymes.length > 0 || PING_OVERRIDE_SET.has(char)) {
+            // 檢查現代粵語讀音：聲調 1, 4 且非入聲韻尾 (-p, -t, -k) 才屬平聲
+            // （註：粵拼陰入標作 1，如「不 bat1」、「一 jat1」、「失 sat1」，必須依 -p/-t/-k 韻尾判為仄聲）
+            const jpBase = jyutping.replace(/[1-9]$/, "");
+            const jpToneDigit = jyutping.slice(-1);
+            const isCantoneseEntering = /[ptk]$/i.test(jpBase);
+            const isCantonesePing = Boolean(jyutping) && !isCantoneseEntering && (jpToneDigit === "1" || jpToneDigit === "4");
+
+            // 優先順序：
+            // 1. 古今音變平聲例外表 (PING_OVERRIDE_SET) -> 平
+            // 2. 現代粵語明確讀入聲 (-p/-t/-k 結尾，如「不 bat1」「國 gwok3」「石 sek6」) -> 仄（排除古籍生僻通假平聲干擾）
+            // 3. 平水韻平聲字庫 -> 平
+            // 4. 現代粵語第 1、4 聲 -> 平；其餘 -> 仄
+            if (PING_OVERRIDE_SET.has(char)) {
+                defaultTone = "P";
+            } else if (isCantoneseEntering) {
+                defaultTone = "Z";
+                rhymes = []; // 現代粵語作入聲讀時，不顯示冷僻古通假平聲韻部以免誤導
+            } else if (rhymes.length > 0) {
                 defaultTone = "P";
             } else if (jyutping) {
-                const toneDigit = jyutping.slice(-1);
-                defaultTone = (toneDigit === "1" || toneDigit === "4") ? "P" : "Z";
+                defaultTone = isCantonesePing ? "P" : "Z";
             } else if (fullPsInfo) {
                 defaultTone = fullPsInfo.tone;
             } else {
